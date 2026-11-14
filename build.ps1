@@ -1,6 +1,9 @@
 param(
     [switch]$AllowMultipleRuns,
-    [switch]$SkipStartupDelay
+    [switch]$SkipStartupDelay,
+    [Parameter(Mandatory)]
+    [ValidatePattern('^v\d+\.\d+\.\d+$')]
+    [string]$Version
 )
 
 $ErrorActionPreference = "Stop"
@@ -54,7 +57,9 @@ if ($SkipStartupDelay) {
     Write-Host "building with SkipStartupDelay" -ForegroundColor Yellow
 }
 
-$buildArguments = @("-ldflags=-H windowsgui", "-o", $outputPath)
+Write-Host "building version $Version"
+
+$buildArguments = @("-ldflags=-H windowsgui -X plsremberdaily/internal/update.Version=$Version", "-o", $outputPath)
 if ($buildTags.Count -gt 0) {
     $buildArguments += @("-tags", ($buildTags -join ","))
 }

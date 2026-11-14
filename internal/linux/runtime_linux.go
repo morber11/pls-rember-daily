@@ -83,6 +83,10 @@ func (runtime *Runtime) Play(video assets.Video, onStarted func() error) error {
 	return nil
 }
 
+func (runtime *Runtime) Update() error {
+	return nil
+}
+
 func createVideoMemoryFile(videoData []byte) (*os.File, error) {
 	descriptor, err := unix.MemfdCreate(videoMemoryFileName, unix.MFD_CLOEXEC)
 	if err != nil {

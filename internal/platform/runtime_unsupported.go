@@ -32,3 +32,7 @@ func (unsupportedRuntime) RegisterStartup() error {
 func (unsupportedRuntime) Play(assets.Video, func() error) error {
 	return errUnsupported
 }
+
+func (unsupportedRuntime) Update() error {
+	return errUnsupported
+}

@@ -30,3 +30,7 @@ func (Runtime) Play(video assets.Video, onStarted func() error) error {
 
 	return Play(video, onStarted)
 }
+
+func (Runtime) Update() error {
+	return Update()
+}
