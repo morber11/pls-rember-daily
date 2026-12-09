@@ -64,7 +64,7 @@ rm -f -- "$legacy_windows_resource_path" "$output_path"
 go test ./...
 go vet ./...
 
-build_arguments=(-buildvcs=false -o "$output_path")
+build_arguments=(-trimpath -buildvcs=false -ldflags=-s -o "$output_path")
 
 if ((${#build_tags[@]} > 0)); then
     tags="$(IFS=,; echo "${build_tags[*]}")"

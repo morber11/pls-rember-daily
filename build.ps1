@@ -54,7 +54,7 @@ if ($SkipStartupDelay) {
     Write-Host "building with SkipStartupDelay" -ForegroundColor Yellow
 }
 
-$buildArguments = @("-ldflags=-H windowsgui", "-o", $outputPath)
+$buildArguments = @("-trimpath", "-buildvcs=false", "-ldflags=-s -H windowsgui", "-o", $outputPath)
 if ($buildTags.Count -gt 0) {
     $buildArguments += @("-tags", ($buildTags -join ","))
 }
