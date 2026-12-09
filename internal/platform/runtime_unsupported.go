@@ -29,6 +29,10 @@ func (unsupportedRuntime) RegisterStartup() error {
 	return errUnsupported
 }
 
+func (unsupportedRuntime) WaitUntilReady() error {
+	return errUnsupported
+}
+
 func (unsupportedRuntime) Play(assets.Video, func() error) error {
 	return errUnsupported
 }

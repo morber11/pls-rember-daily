@@ -10,6 +10,7 @@ import (
 type Platform interface {
 	Acquire() (release func(), acquired bool, err error)
 	RegisterStartup() error
+	WaitUntilReady() error
 	Play(assets.Video, func() error) error
 }
 
@@ -68,6 +69,10 @@ func (runner Runner) Run() error {
 
 	if err := runner.platform.RegisterStartup(); err != nil {
 		runner.logger.Printf("register startup: %v", err)
+	}
+
+	if err := runner.platform.WaitUntilReady(); err != nil {
+		return err
 	}
 
 	if !runner.reminder.AllowMultipleRuns() {

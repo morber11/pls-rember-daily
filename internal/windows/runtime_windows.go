@@ -23,10 +23,10 @@ func (Runtime) RegisterStartup() error {
 	return Register()
 }
 
-func (Runtime) Play(video assets.Video, onStarted func() error) error {
-	if err := WaitForUnlock(); err != nil {
-		return err
-	}
+func (Runtime) WaitUntilReady() error {
+	return WaitForUnlock()
+}
 
+func (Runtime) Play(video assets.Video, onStarted func() error) error {
 	return Play(video, onStarted)
 }

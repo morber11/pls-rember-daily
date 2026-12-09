@@ -15,6 +15,7 @@ type fakePlatform struct {
 	acquired         bool
 	acquireError     error
 	startupError     error
+	readyError       error
 	playError        error
 	registered       bool
 	released         bool
@@ -38,6 +39,10 @@ func (fake *fakePlatform) Acquire() (func(), bool, error) {
 func (fake *fakePlatform) RegisterStartup() error {
 	fake.registered = true
 	return fake.startupError
+}
+
+func (fake *fakePlatform) WaitUntilReady() error {
+	return fake.readyError
 }
 
 func (fake *fakePlatform) Play(video assets.Video, onStarted func() error) error {
@@ -172,6 +177,22 @@ func TestRunExistingInstance(t *testing.T) {
 	}
 	if fakes.platform.registered || fakes.platform.playCalled || fakes.platform.released {
 		t.Fatal("Run() continued without acquiring the instance")
+	}
+}
+
+func TestRunReadyError(t *testing.T) {
+	runner, fakes := newTestRunner()
+	wantErr := errors.New("ready")
+	fakes.platform.readyError = wantErr
+
+	if err := runner.Run(); !errors.Is(err, wantErr) {
+		t.Fatalf("Run() error = %v, want %v", err, wantErr)
+	}
+	if fakes.reminder.checked || fakes.platform.playCalled {
+		t.Fatal("Run() continued after waiting for the platform failed")
+	}
+	if !fakes.platform.released {
+		t.Fatal("Run() did not release the acquired instance")
 	}
 }
 

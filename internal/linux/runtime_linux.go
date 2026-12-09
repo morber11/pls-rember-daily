@@ -60,6 +60,10 @@ func (runtime *Runtime) RegisterStartup() error {
 	return Register()
 }
 
+func (runtime *Runtime) WaitUntilReady() error {
+	return nil
+}
+
 func (runtime *Runtime) Play(video assets.Video, onStarted func() error) error {
 	videoFile, err := createVideoMemoryFile(video.Data)
 	if err != nil {
