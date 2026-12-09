@@ -7,27 +7,31 @@ import (
 	"plsremberdaily/assets"
 )
 
-const anyWeekday time.Weekday = -1
-
 type scheduledVideo struct {
-	month   time.Month
-	day     int
-	weekday time.Weekday
-	video   assets.Video
+	matches func(time.Time) bool
+	video   func() assets.Video
 }
 
 var scheduledVideos = []scheduledVideo{
-	{month: time.September, day: 21, weekday: anyWeekday, video: assets.SemberVideo()},  // sember
-	{day: 13, weekday: time.Friday, video: assets.EvilVideo()},                          // fri 13th - EVIL
-	{month: time.September, day: 9, weekday: anyWeekday, video: assets.CirnoDayVideo()}, // cirno day
+	{matches: onDate(time.September, 21), video: assets.SemberVideo},  // sember
+	{matches: isFridayThe13th, video: assets.EvilVideo},               // fri 13th - EVIL
+	{matches: onDate(time.September, 9), video: assets.CirnoDayVideo}, // cirno day
+}
+
+func onDate(month time.Month, day int) func(time.Time) bool {
+	return func(now time.Time) bool {
+		return now.Month() == month && now.Day() == day
+	}
+}
+
+func isFridayThe13th(now time.Time) bool {
+	return now.Weekday() == time.Friday && now.Day() == 13
 }
 
 func Video(now time.Time) assets.Video {
 	for _, scheduled := range scheduledVideos {
-		if now.Day() == scheduled.day &&
-			(scheduled.month == 0 || now.Month() == scheduled.month) &&
-			(scheduled.weekday == anyWeekday || now.Weekday() == scheduled.weekday) {
-			return scheduled.video
+		if scheduled.matches(now) {
+			return scheduled.video()
 		}
 	}
 

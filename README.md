@@ -63,7 +63,7 @@ The binary itself is not removed, so delete it manually afterwards
 ## Adding videos
 
 1. Put the file in `assets/videos/`, then embed it and add an accessor in `assets/assets.go` (copy `SemberVideo`)
-2. **Specific day:** add a line to `scheduledVideos` in `internal/schedule/schedule.go`, e.g. `{month: time.December, day: 25, weekday: anyWeekday, video: assets.MyVideo()}`
+2. **Specific day:** add a line to `scheduledVideos` in `internal/schedule/schedule.go`, e.g. `{matches: onDate(time.December, 25), video: assets.MyVideo},`. For any other rule, write a `func(time.Time) bool` like `isFridayThe13th` and use it as `matches`
 3. **Random chance on normal days:** edit `selectFallbackVideo()` in the same file, e.g. `rand.IntN(100) == 0` is 1%
 
 Special thanks to the (now deleted) Youtube channel pls rember daily
