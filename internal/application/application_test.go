@@ -17,10 +17,12 @@ type fakePlatform struct {
 	startupError     error
 	readyError       error
 	playError        error
+	updateError      error
 	registered       bool
 	released         bool
 	playCalled       bool
 	displayed        bool
+	updateCalled     bool
 	played           assets.Video
 	markDisplayOrder *[]string
 }
@@ -55,6 +57,11 @@ func (fake *fakePlatform) Play(video assets.Video, onStarted func() error) error
 	fake.displayed = true
 	*fake.markDisplayOrder = append(*fake.markDisplayOrder, "display")
 	return fake.playError
+}
+
+func (fake *fakePlatform) Update() error {
+	fake.updateCalled = true
+	return fake.updateError
 }
 
 type fakeReminder struct {
@@ -209,6 +216,9 @@ func TestRunSkipsWhenAlreadyShown(t *testing.T) {
 	if len(fakes.clock.sleepDurations) != 0 || fakes.schedule.selected || fakes.platform.playCalled {
 		t.Fatal("Run() continued after the reminder was already shown")
 	}
+	if fakes.platform.updateCalled {
+		t.Fatal("Run() checked for updates after the reminder was already shown")
+	}
 	if !fakes.platform.released {
 		t.Fatal("Run() did not release the acquired instance")
 	}
@@ -231,6 +241,10 @@ func TestRunSuccessfulFlow(t *testing.T) {
 
 	if !fakes.schedule.selected || fakes.platform.played.Name != testVideo.Name {
 		t.Fatalf("played video = %q, want %q", fakes.platform.played.Name, testVideo.Name)
+	}
+
+	if !fakes.platform.updateCalled {
+		t.Fatal("Run() did not check for updates after playback")
 	}
 
 	if got := *fakes.platform.markDisplayOrder; len(got) != 2 || got[0] != "mark" || got[1] != "display" {
@@ -271,6 +285,31 @@ func TestRunStartupErrorContinues(t *testing.T) {
 	}
 }
 
+func TestRunUpdateErrorIsLogged(t *testing.T) {
+	runner, fakes := newTestRunner()
+	updateErr := errors.New("update")
+	fakes.platform.updateError = updateErr
+
+	if err := runner.Run(); err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+	if len(fakes.logger.entries) != 1 {
+		t.Fatalf("log entries = %d, want 1", len(fakes.logger.entries))
+	}
+
+	entry := fakes.logger.entries[0]
+	if !strings.Contains(entry.format, "update") {
+		t.Fatalf("log category = %q, want update", entry.format)
+	}
+	if len(entry.args) != 1 {
+		t.Fatalf("logged arguments = %v, want update error", entry.args)
+	}
+	loggedErr, ok := entry.args[0].(error)
+	if !ok || !errors.Is(loggedErr, updateErr) {
+		t.Fatalf("logged error = %v, want %v", entry.args[0], updateErr)
+	}
+}
+
 func TestRunMarkErrorSkipsPlayback(t *testing.T) {
 	runner, fakes := newTestRunner()
 	markErr := errors.New("mark")
@@ -300,6 +339,9 @@ func TestRunPlaybackError(t *testing.T) {
 	}
 	if !fakes.reminder.marked {
 		t.Fatal("Run() did not mark the reminder before playback failed")
+	}
+	if fakes.platform.updateCalled {
+		t.Fatal("Run() checked for updates after playback failed")
 	}
 	if !fakes.platform.released {
 		t.Fatal("Run() did not release the acquired instance")

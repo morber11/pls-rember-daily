@@ -12,6 +12,7 @@ type Platform interface {
 	RegisterStartup() error
 	WaitUntilReady() error
 	Play(assets.Video, func() error) error
+	Update() error
 }
 
 type Reminder interface {
@@ -88,13 +89,22 @@ func (runner Runner) Run() error {
 	waitForStartup(runner.clock)
 
 	video := runner.schedule.Video(runner.clock.Now())
-	return runner.platform.Play(video, func() error {
+	err = runner.platform.Play(video, func() error {
 		if err := runner.reminder.MarkShownToday(runner.clock.Now()); err != nil {
 			return fmt.Errorf("mark reminder as shown: %w", err)
 		}
 
 		return nil
 	})
+	if err != nil {
+		return err
+	}
+
+	if err := runner.platform.Update(); err != nil {
+		runner.logger.Printf("update: %v", err)
+	}
+
+	return nil
 }
 
 type SystemClock struct{}

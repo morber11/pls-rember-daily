@@ -8,17 +8,19 @@ wen day is dark alway rember happy day
 
 ## Building
 
-Requires Go 1.26.2 or newer with `cgo` enabled.
+Requires Go 1.26.2 or newer with `cgo` enabled
 
 Output is inside the `dist\` folder
 
 ### Windows
 
-Requires MinGW-w64 (`gcc` and `g++`) on your `PATH`.
+Requires MinGW-w64 (`gcc` and `g++`) on your `PATH`
 
 ```powershell
-.\build.ps1
+.\build.ps1 -Version v1.2.3
 ```
+
+`-Version` is required and uses the `vMAJOR.MINOR.PATCH` format
 
 Optional flags:
 
@@ -27,7 +29,7 @@ Optional flags:
 
 ### Linux
 
-Requires `pkg-config` and the development files for GTK 4.8 or newer and X11.
+Requires `pkg-config` and the development files for GTK 4.8 or newer and X11
 
 ```bash
 ./build-linux.sh
@@ -37,8 +39,16 @@ Requires `pkg-config` and the development files for GTK 4.8 or newer and X11.
 
 Run the executable and pls rember
 
-- **Windows:** copies itself to `%APPDATA%\PlsRemberDaily\`
-- **Linux:** starts from wherever the binary is, move it somewhere permanent first e.g `~/.local/bin`.
+- **Windows:** copies itself to `%APPDATA%\PlsRemberDaily\` and offers updates from GitHub after the video
+- **Linux:** starts from wherever the binary is, move it somewhere permanent first e.g `~/.local/bin`
+
+## Releasing
+
+```powershell
+.\build.ps1 -Version v1.2.3
+```
+
+Upload `dist\PlsRemberDaily.exe` to a GitHub release tagged `v1.2.3`, the tag must match `-Version`
 
 ## Uninstalling
 
