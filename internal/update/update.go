@@ -14,6 +14,7 @@ const (
 	LatestReleasePageURL = "https://github.com/morber11/pls-rember-daily/releases/latest"
 )
 
+// wow look a random comment so we can add another commit for update testing
 // set at build time with -ldflags "-X plsremberdaily/internal/update.Version=v1.2.3"
 var Version string
 
