@@ -39,7 +39,7 @@ Requires `pkg-config` and the development files for GTK 4.8 or newer and X11
 
 Run the executable and pls rember
 
-- **Windows:** copies itself to `%APPDATA%\PlsRemberDaily\` and offers updates from GitHub after the video
+- **Windows:** copies itself to `%APPDATA%\PlsRemberDaily\` and offers updates from GitHub after the video has finished playing
 - **Linux:** starts from wherever the binary is, move it somewhere permanent first e.g `~/.local/bin`
 
 ## Releasing
