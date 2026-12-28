@@ -3,6 +3,8 @@ package main
 import (
 	"flag"
 	"log"
+	"os"
+	"strings"
 
 	"plsremberdaily/internal/application"
 	"plsremberdaily/internal/platform"
@@ -12,6 +14,11 @@ import (
 
 func main() {
 	uninstall := flag.Bool("uninstall", false, "remove startup registration and app data, then exit")
+
+	for i := 1; i < len(os.Args); i++ {
+		os.Args[i] = strings.ToLower(os.Args[i])
+	}
+
 	flag.Parse()
 
 	if *uninstall {

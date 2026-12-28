@@ -11,16 +11,16 @@ version=""
 build_tags=()
 
 while (($# > 0)); do
-    case "$1" in
-        -Version)
+    case "${1,,}" in
+        -v|-version)
             version="${2:-}"
             if (($# > 1)); then shift; fi
             ;;
-        -AllowMultipleRuns)
+        -allowmultipleruns)
             build_tags+=("allowmultipleruns")
             echo "building with AllowMultipleRuns"
             ;;
-        -SkipStartupDelay)
+        -skipstartupdelay)
             build_tags+=("skipstartupdelay")
             echo "building with SkipStartupDelay"
             ;;
