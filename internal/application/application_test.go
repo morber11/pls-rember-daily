@@ -31,6 +31,7 @@ func (fake *fakePlatform) Acquire() (func(), bool, error) {
 	if fake.acquireError != nil {
 		return nil, false, fake.acquireError
 	}
+
 	if !fake.acquired {
 		return nil, false, nil
 	}
@@ -50,12 +51,14 @@ func (fake *fakePlatform) WaitUntilReady() error {
 func (fake *fakePlatform) Play(video assets.Video, onStarted func() error) error {
 	fake.playCalled = true
 	fake.played = video
+
 	if err := onStarted(); err != nil {
 		return err
 	}
 
 	fake.displayed = true
 	*fake.markDisplayOrder = append(*fake.markDisplayOrder, "display")
+
 	return fake.playError
 }
 
@@ -86,6 +89,7 @@ func (fake *fakeReminder) ShouldShowToday(time.Time) (bool, error) {
 func (fake *fakeReminder) MarkShownToday(time.Time) error {
 	fake.marked = true
 	*fake.markDisplayOrder = append(*fake.markDisplayOrder, "mark")
+
 	return fake.markErr
 }
 
@@ -170,6 +174,7 @@ func TestRunAcquireError(t *testing.T) {
 	if err := runner.Run(); !errors.Is(err, wantErr) {
 		t.Fatalf("Run() error = %v, want %v", err, wantErr)
 	}
+
 	if fakes.platform.registered || fakes.platform.playCalled || fakes.platform.released {
 		t.Fatal("Run() continued after instance acquisition failed")
 	}
@@ -182,6 +187,7 @@ func TestRunExistingInstance(t *testing.T) {
 	if err := runner.Run(); err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
+
 	if fakes.platform.registered || fakes.platform.playCalled || fakes.platform.released {
 		t.Fatal("Run() continued without acquiring the instance")
 	}
@@ -195,9 +201,11 @@ func TestRunReadyError(t *testing.T) {
 	if err := runner.Run(); !errors.Is(err, wantErr) {
 		t.Fatalf("Run() error = %v, want %v", err, wantErr)
 	}
+
 	if fakes.reminder.checked || fakes.platform.playCalled {
 		t.Fatal("Run() continued after waiting for the platform failed")
 	}
+
 	if !fakes.platform.released {
 		t.Fatal("Run() did not release the acquired instance")
 	}
@@ -210,15 +218,19 @@ func TestRunSkipsWhenAlreadyShown(t *testing.T) {
 	if err := runner.Run(); err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
+
 	if !fakes.reminder.checked {
 		t.Fatal("Run() did not check whether the reminder was already shown")
 	}
+
 	if len(fakes.clock.sleepDurations) != 0 || fakes.schedule.selected || fakes.platform.playCalled {
 		t.Fatal("Run() continued after the reminder was already shown")
 	}
+
 	if fakes.platform.updateCalled {
 		t.Fatal("Run() checked for updates after the reminder was already shown")
 	}
+
 	if !fakes.platform.released {
 		t.Fatal("Run() did not release the acquired instance")
 	}
@@ -265,9 +277,11 @@ func TestRunStartupErrorContinues(t *testing.T) {
 	if err := runner.Run(); err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
+
 	if !fakes.platform.displayed {
 		t.Fatal("Run() stopped after startup registration failed")
 	}
+
 	if len(fakes.logger.entries) != 1 {
 		t.Fatalf("log entries = %d, want 1", len(fakes.logger.entries))
 	}
@@ -276,9 +290,11 @@ func TestRunStartupErrorContinues(t *testing.T) {
 	if !strings.Contains(entry.format, "startup") {
 		t.Fatalf("log category = %q, want startup", entry.format)
 	}
+
 	if len(entry.args) != 1 {
 		t.Fatalf("logged arguments = %v, want startup error", entry.args)
 	}
+
 	loggedErr, ok := entry.args[0].(error)
 	if !ok || !errors.Is(loggedErr, startupErr) {
 		t.Fatalf("logged error = %v, want %v", entry.args[0], startupErr)
@@ -293,6 +309,7 @@ func TestRunUpdateErrorIsLogged(t *testing.T) {
 	if err := runner.Run(); err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
+
 	if len(fakes.logger.entries) != 1 {
 		t.Fatalf("log entries = %d, want 1", len(fakes.logger.entries))
 	}
@@ -301,9 +318,11 @@ func TestRunUpdateErrorIsLogged(t *testing.T) {
 	if !strings.Contains(entry.format, "update") {
 		t.Fatalf("log category = %q, want update", entry.format)
 	}
+
 	if len(entry.args) != 1 {
 		t.Fatalf("logged arguments = %v, want update error", entry.args)
 	}
+
 	loggedErr, ok := entry.args[0].(error)
 	if !ok || !errors.Is(loggedErr, updateErr) {
 		t.Fatalf("logged error = %v, want %v", entry.args[0], updateErr)
@@ -318,12 +337,15 @@ func TestRunMarkErrorSkipsPlayback(t *testing.T) {
 	if err := runner.Run(); !errors.Is(err, markErr) {
 		t.Fatalf("Run() error = %v, want %v", err, markErr)
 	}
+
 	if !fakes.platform.playCalled {
 		t.Fatal("Run() did not prepare playback before marking the reminder")
 	}
+
 	if fakes.platform.displayed {
 		t.Fatal("Run() displayed the video after marking failed")
 	}
+
 	if !fakes.platform.released {
 		t.Fatal("Run() did not release the acquired instance")
 	}
@@ -337,12 +359,15 @@ func TestRunPlaybackError(t *testing.T) {
 	if err := runner.Run(); !errors.Is(err, playErr) {
 		t.Fatalf("Run() error = %v, want %v", err, playErr)
 	}
+
 	if !fakes.reminder.marked {
 		t.Fatal("Run() did not mark the reminder before playback failed")
 	}
+
 	if fakes.platform.updateCalled {
 		t.Fatal("Run() checked for updates after playback failed")
 	}
+
 	if !fakes.platform.released {
 		t.Fatal("Run() did not release the acquired instance")
 	}
@@ -356,9 +381,11 @@ func TestRunShouldShowError(t *testing.T) {
 	if err := runner.Run(); !errors.Is(err, wantErr) {
 		t.Fatalf("Run() error = %v, want %v", err, wantErr)
 	}
+
 	if len(fakes.clock.sleepDurations) != 0 || fakes.schedule.selected || fakes.platform.playCalled {
 		t.Fatal("Run() continued after checking the reminder failed")
 	}
+
 	if !fakes.platform.released {
 		t.Fatal("Run() did not release the acquired instance")
 	}

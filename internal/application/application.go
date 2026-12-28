@@ -63,6 +63,7 @@ func (runner Runner) Run() error {
 	if err != nil {
 		return err
 	}
+
 	if !acquired {
 		return nil
 	}
@@ -81,6 +82,7 @@ func (runner Runner) Run() error {
 		if err != nil {
 			return err
 		}
+
 		if !show {
 			return nil
 		}

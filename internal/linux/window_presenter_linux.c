@@ -9,6 +9,7 @@ static gboolean reposition_x11_player_window(gpointer user_data)
     GtkWidget *widget = GTK_WIDGET(user_data);
     prepare_x11_player_window(widget);
     g_object_unref(widget);
+
     return G_SOURCE_REMOVE;
 }
 
@@ -56,12 +57,14 @@ void prepare_wayland_player_window(GtkWidget *widget)
 
     const player_size size = calculate_player_size(
         geometry.width, geometry.height);
+
     gtk_window_set_default_size(GTK_WINDOW(widget), size.width, size.height);
 }
 
 void prepare_player_window(GtkWidget *widget, gpointer user_data)
 {
     (void)user_data;
+
     prepare_x11_player_window(widget);
 }
 

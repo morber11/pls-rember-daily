@@ -67,6 +67,7 @@ gboolean prepare_x11_player_window(GtkWidget *widget)
 
     const player_size size = calculate_player_size(
         geometry.width, geometry.height);
+
     gtk_window_set_default_size(GTK_WINDOW(widget), size.width, size.height);
 
     GdkRectangle workarea;

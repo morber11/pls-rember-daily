@@ -21,6 +21,7 @@ func TestPlayCallsOnStartedAfterPreparingVideo(t *testing.T) {
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("Play() error = %v, want %v", err, wantErr)
 	}
+
 	if !called {
 		t.Fatal("Play() did not call onStarted")
 	}

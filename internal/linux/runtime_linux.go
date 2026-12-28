@@ -114,5 +114,6 @@ func createVideoMemoryFile(videoData []byte) (*os.File, error) {
 func nativeError(operation string, message *C.char) error {
 	detail := C.GoString(message)
 	C.linux_error_free(message)
+
 	return fmt.Errorf("%s: %s", operation, detail)
 }

@@ -64,11 +64,13 @@ func TestWriteDesktopEntryEscapesExecutablePath(t *testing.T) {
 
 func TestRemoveStartupEntryAndAppData(t *testing.T) {
 	configDirectory := t.TempDir()
+
 	if err := writeDesktopEntry(startupEntryPath(configDirectory), "/opt/pls-rember-daily"); err != nil {
 		t.Fatalf("writeDesktopEntry() error = %v", err)
 	}
 
 	appDirectory := filepath.Join(configDirectory, "PlsRemberDaily")
+
 	if err := os.MkdirAll(appDirectory, filemode.OwnerReadWriteExecute); err != nil {
 		t.Fatalf("create app directory: %v", err)
 	}

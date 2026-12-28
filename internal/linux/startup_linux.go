@@ -48,6 +48,7 @@ func Register() error {
 
 func installIcon(dataDirectory string, executable string) error {
 	path := iconPath(dataDirectory)
+
 	if err := os.MkdirAll(filepath.Dir(path), filemode.OwnerReadWriteExecute); err != nil {
 		return fmt.Errorf("create icon directory: %w", err)
 	}

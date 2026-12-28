@@ -46,6 +46,7 @@ func TestIsNewer(t *testing.T) {
 			if (err != nil) != test.wantErr {
 				t.Fatalf("IsNewer(%q, %q) error = %v, wantErr %t", test.current, test.latest, err, test.wantErr)
 			}
+
 			if got != test.want {
 				t.Errorf("IsNewer(%q, %q) = %t, want %t", test.current, test.latest, got, test.want)
 			}

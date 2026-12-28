@@ -34,6 +34,7 @@ if ($null -ne $rsrc) {
 else {
     go run github.com/akavel/rsrc@v0.10.2 -ico $iconPath -o $resourcePath
 }
+
 if ($LASTEXITCODE -ne 0) {
     throw "rsrc failed"
 }
@@ -49,6 +50,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 $buildTags = @()
+
 if ($AllowMultipleRuns) {
     $buildTags += "allowmultipleruns"
     Write-Host "building with AllowMultipleRuns" -ForegroundColor Yellow
@@ -62,9 +64,11 @@ if ($SkipStartupDelay) {
 Write-Host "building version $Version"
 
 $buildArguments = @("-trimpath", "-buildvcs=false", "-ldflags=-s -H windowsgui -X plsremberdaily/internal/update.Version=$Version", "-o", $outputPath)
+
 if ($buildTags.Count -gt 0) {
     $buildArguments += @("-tags", ($buildTags -join ","))
 }
+
 $buildArguments += ".\cmd\pls-rember-daily"
 
 go build @buildArguments

@@ -29,6 +29,7 @@ func TestSaveAndLoadState(t *testing.T) {
 	if err != nil {
 		t.Fatalf("loadState() error = %v", err)
 	}
+
 	if saved.LastShown != "2026-08-11" {
 		t.Errorf("loadState() lastShown = %q, want %q", saved.LastShown, "2026-08-11")
 	}

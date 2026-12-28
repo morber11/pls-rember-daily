@@ -40,6 +40,7 @@ static void media_ended(GObject *object, GParamSpec *parameter,
                         gpointer user_data)
 {
     (void)parameter;
+
     playback_state *state = user_data;
 
     if (gtk_media_stream_get_ended(GTK_MEDIA_STREAM(object)))
@@ -52,6 +53,7 @@ static void media_failed(GObject *object, GParamSpec *parameter,
                          gpointer user_data)
 {
     (void)parameter;
+
     playback_state *state = user_data;
 
     const GError *error = gtk_media_stream_get_error(GTK_MEDIA_STREAM(object));
@@ -98,6 +100,7 @@ static void activate_player(GtkApplication *application, gpointer user_data)
                      G_CALLBACK(size_player_window), state);
     g_signal_connect(state->window, "destroy",
                      G_CALLBACK(player_window_destroyed), state);
+
     g_signal_connect(state->media, "notify::ended",
                      G_CALLBACK(media_ended), state);
     g_signal_connect(state->media, "notify::error",
@@ -160,7 +163,7 @@ void *linux_application_new(const char *application_id)
 int linux_application_register(void *application, char **error_message)
 {
     GError *error = NULL;
-    
+
     const gboolean registered = g_application_register(
         G_APPLICATION(application), NULL, &error);
 

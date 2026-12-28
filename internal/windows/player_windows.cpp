@@ -171,6 +171,7 @@ namespace
             {
                 state->result = static_cast<HRESULT>(l_param);
             }
+
             DestroyWindow(window);
             return 0;
 
@@ -275,6 +276,7 @@ extern "C" long play_video(const wchar_t *video_url)
         {
             CoUninitialize();
         }
+
         return result;
     }
 
@@ -283,6 +285,7 @@ extern "C" long play_video(const wchar_t *video_url)
 
     window_state state{};
     HWND window = nullptr;
+
     if (SUCCEEDED(result))
     {
         result = create_player_window(instance, &state, &window);
@@ -299,6 +302,7 @@ extern "C" long play_video(const wchar_t *video_url)
     }
 
     IMFAttributes *attributes = nullptr;
+
     // checking SUCCEEDED(result) is ridiculoussly ugly
     // but it works and is straightforward enough to follow
     if (SUCCEEDED(result))
@@ -366,6 +370,7 @@ extern "C" long play_video(const wchar_t *video_url)
             TranslateMessage(&message);
             DispatchMessageW(&message);
         }
+
         result = state.result;
     }
 
@@ -401,6 +406,7 @@ extern "C" long play_video(const wchar_t *video_url)
     }
 
     MFShutdown();
+
     if (should_uninitialize_com)
     {
         CoUninitialize();

@@ -32,6 +32,7 @@ func LatestVersion(client *http.Client, url string) (string, error) {
 	var latest struct {
 		TagName string `json:"tag_name"`
 	}
+
 	if err := json.NewDecoder(response.Body).Decode(&latest); err != nil {
 		return "", fmt.Errorf("decode latest release: %w", err)
 	}

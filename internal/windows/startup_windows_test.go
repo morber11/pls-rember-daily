@@ -16,6 +16,7 @@ import (
 func TestInstallExecutableCopiesIntoAppDirectory(t *testing.T) {
 	executable := filepath.Join(t.TempDir(), "downloaded.exe")
 	content := []byte("executable content")
+
 	if err := os.WriteFile(executable, content, filemode.OwnerReadWriteExecute); err != nil {
 		t.Fatalf("write executable: %v", err)
 	}
@@ -44,6 +45,7 @@ func TestInstallExecutableCopiesIntoAppDirectory(t *testing.T) {
 
 func TestRemoveAppDirectoryRemovesInstalledFiles(t *testing.T) {
 	appDirectory := filepath.Join(t.TempDir(), "PlsRemberDaily")
+
 	if err := os.MkdirAll(appDirectory, filemode.OwnerReadWriteExecute); err != nil {
 		t.Fatalf("create app directory: %v", err)
 	}
