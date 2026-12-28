@@ -33,6 +33,9 @@ func TestIsNewer(t *testing.T) {
 		{name: "numeric comparison", current: "v1.2.0", latest: "v1.10.0", want: true},
 		{name: "same version", current: "v1.2.0", latest: "v1.2.0", want: false},
 		{name: "older latest", current: "v2.0.0", latest: "v1.9.9", want: false},
+		{name: "release candidate to final", current: "v1.1.0-rc.1", latest: "v1.1.0", want: true},
+		{name: "final to release candidate", current: "v1.1.0", latest: "v1.1.0-rc.1", want: false},
+		{name: "numeric release candidate", current: "v1.1.0-rc.2", latest: "v1.1.0-rc.10", want: true},
 		{name: "unversioned build", current: "", latest: "v1.2.0", wantErr: true},
 		{name: "missing prefix", current: "v1.2.0", latest: "1.3.0", wantErr: true},
 	}

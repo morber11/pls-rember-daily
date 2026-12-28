@@ -4,9 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"slices"
-	"strconv"
-	"strings"
+
+	"golang.org/x/mod/semver"
 )
 
 const (
@@ -41,36 +40,11 @@ func LatestVersion(client *http.Client, url string) (string, error) {
 }
 
 func IsNewer(current string, latest string) (bool, error) {
-	currentParts, err := parseVersion(current)
-	if err != nil {
-		return false, err
-	}
-
-	latestParts, err := parseVersion(latest)
-	if err != nil {
-		return false, err
-	}
-
-	return slices.Compare(latestParts[:], currentParts[:]) > 0, nil
-}
-
-func parseVersion(version string) ([3]int, error) {
-	var parts [3]int
-
-	rest, found := strings.CutPrefix(version, "v")
-	fields := strings.Split(rest, ".")
-	if !found || len(fields) != len(parts) {
-		return parts, fmt.Errorf("invalid version %q", version)
-	}
-
-	for i, field := range fields {
-		number, err := strconv.Atoi(field)
-		if err != nil {
-			return parts, fmt.Errorf("invalid version %q", version)
+	for _, version := range []string{current, latest} {
+		if !semver.IsValid(version) {
+			return false, fmt.Errorf("invalid version %q", version)
 		}
-
-		parts[i] = number
 	}
 
-	return parts, nil
+	return semver.Compare(latest, current) > 0, nil
 }

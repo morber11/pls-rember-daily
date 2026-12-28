@@ -2,11 +2,13 @@ param(
     [switch]$AllowMultipleRuns,
     [switch]$SkipStartupDelay,
     [Parameter(Mandatory)]
-    [ValidatePattern('^v\d+\.\d+\.\d+$')]
+    [ValidatePattern('^v?\d+\.\d+\.\d+(-rc\.\d+)?$')]
     [string]$Version
 )
 
 $ErrorActionPreference = "Stop"
+
+$Version = $Version -replace '^v?', 'v'
 
 $projectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $outputDirectory = Join-Path $projectRoot "dist"

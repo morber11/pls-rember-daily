@@ -32,10 +32,12 @@ while (($# > 0)); do
     shift
 done
 
-if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "-Version is required and uses the vMAJOR.MINOR.PATCH format" >&2
+if [[ ! "$version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]; then
+    echo "-Version is required, e.g 1.2.3 or 1.2.3-rc.1" >&2
     exit 1
 fi
+
+version="v${version#v}"
 
 if ! command -v go >/dev/null 2>&1; then
     echo "go was not found" >&2

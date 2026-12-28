@@ -17,10 +17,10 @@ Output is inside the `dist\` folder
 Requires MinGW-w64 (`gcc` and `g++`) on your `PATH`
 
 ```powershell
-.\build.ps1 -Version v1.2.3
+.\build.ps1 -Version 1.2.3
 ```
 
-`-Version` is required and uses the `vMAJOR.MINOR.PATCH` format
+`-Version` is required, e.g `1.2.3` or `1.2.3-rc.1`
 
 Optional flags:
 
@@ -32,7 +32,7 @@ Optional flags:
 Requires `pkg-config` and the development files for GTK 4.8 or newer and X11
 
 ```bash
-./build-linux.sh -Version v1.2.3
+./build-linux.sh -Version 1.2.3
 ```
 
 ## Installing
@@ -45,10 +45,10 @@ Run the executable and pls rember
 ## Releasing
 
 ```powershell
-.\build.ps1 -Version v1.2.3
+.\build.ps1 -Version 1.2.3
 ```
 
-Upload `dist\PlsRemberDaily.exe` and `dist/PlsRemberDaily` to a GitHub release tagged `v1.2.3`, the tag must match `-Version`
+Upload `dist\PlsRemberDaily.exe` and `dist/PlsRemberDaily` to a GitHub release tagged `v1.2.3`, tick pre-release for an `-rc` version
 
 ## Uninstalling
 
