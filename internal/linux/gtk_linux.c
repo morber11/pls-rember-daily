@@ -140,6 +140,9 @@ static void dialog_destroyed(GtkWidget *widget, gpointer user_data)
 
 void *linux_application_new(const char *application_id)
 {
+    // must match the .desktop file name, that is how the desktop finds the icon for a window
+    g_set_prgname(application_id);
+
     configure_linux_rendering();
 
     if (g_getenv("GSK_RENDERER") == NULL)

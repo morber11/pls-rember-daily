@@ -6,6 +6,9 @@ import (
 	"math/rand/v2"
 )
 
+//go:embed images/plsrember-256.png
+var Icon []byte
+
 //go:embed videos/pls-rember.mp4
 var defaultVideo []byte
 

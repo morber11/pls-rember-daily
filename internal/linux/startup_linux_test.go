@@ -13,15 +13,15 @@ import (
 	"plsremberdaily/internal/filemode"
 )
 
-func TestWriteStartupEntry(t *testing.T) {
+func TestWriteDesktopEntry(t *testing.T) {
 	configDirectory := t.TempDir()
 	executable := `/opt/Pls Rember Daily/pls-rember-daily`
 
-	if err := writeStartupEntry(configDirectory, executable); err != nil {
-		t.Fatalf("writeStartupEntry() error = %v", err)
+	if err := writeDesktopEntry(startupEntryPath(configDirectory), executable); err != nil {
+		t.Fatalf("writeDesktopEntry() error = %v", err)
 	}
 
-	path := filepath.Join(configDirectory, "autostart", startupFileName)
+	path := filepath.Join(configDirectory, "autostart", desktopEntryFileName)
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read startup entry: %v", err)
@@ -33,6 +33,7 @@ func TestWriteStartupEntry(t *testing.T) {
 		"Type=Application\n",
 		"Name=Pls Rember Daily\n",
 		`Exec="/opt/Pls Rember Daily/pls-rember-daily"` + "\n",
+		"Icon=io.github.morber11.PlsRemberDaily\n",
 		"Terminal=false\n",
 	} {
 		if !strings.Contains(entry, field) {
@@ -41,15 +42,15 @@ func TestWriteStartupEntry(t *testing.T) {
 	}
 }
 
-func TestWriteStartupEntryEscapesExecutablePath(t *testing.T) {
+func TestWriteDesktopEntryEscapesExecutablePath(t *testing.T) {
 	configDirectory := t.TempDir()
 	executable := `/opt/a\b"c` + "`" + "$d%\te\nf\rg/app"
 
-	if err := writeStartupEntry(configDirectory, executable); err != nil {
-		t.Fatalf("writeStartupEntry() error = %v", err)
+	if err := writeDesktopEntry(startupEntryPath(configDirectory), executable); err != nil {
+		t.Fatalf("writeDesktopEntry() error = %v", err)
 	}
 
-	path := filepath.Join(configDirectory, "autostart", startupFileName)
+	path := filepath.Join(configDirectory, "autostart", desktopEntryFileName)
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatalf("read startup entry: %v", err)
@@ -63,8 +64,8 @@ func TestWriteStartupEntryEscapesExecutablePath(t *testing.T) {
 
 func TestRemoveStartupEntryAndAppData(t *testing.T) {
 	configDirectory := t.TempDir()
-	if err := writeStartupEntry(configDirectory, "/opt/pls-rember-daily"); err != nil {
-		t.Fatalf("writeStartupEntry() error = %v", err)
+	if err := writeDesktopEntry(startupEntryPath(configDirectory), "/opt/pls-rember-daily"); err != nil {
+		t.Fatalf("writeDesktopEntry() error = %v", err)
 	}
 
 	appDirectory := filepath.Join(configDirectory, "PlsRemberDaily")
