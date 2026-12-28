@@ -7,6 +7,10 @@ int linux_application_is_remote(void *application);
 void linux_application_release(void *application);
 
 char *linux_play_video(void *application, const char *video_path);
+
+int linux_show_dialog(const char *message, const char *accept_label,
+                      const char *reject_label);
+
 void linux_error_free(char *error_message);
 
 #endif

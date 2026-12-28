@@ -32,7 +32,7 @@ Optional flags:
 Requires `pkg-config` and the development files for GTK 4.8 or newer and X11
 
 ```bash
-./build-linux.sh
+./build-linux.sh -Version v1.2.3
 ```
 
 ## Installing
@@ -40,7 +40,7 @@ Requires `pkg-config` and the development files for GTK 4.8 or newer and X11
 Run the executable and pls rember
 
 - **Windows:** copies itself to `%APPDATA%\PlsRemberDaily\` and offers updates from GitHub after the video has finished playing
-- **Linux:** starts from wherever the binary is, move it somewhere permanent first e.g `~/.local/bin`
+- **Linux:** starts from wherever the binary is, move it somewhere permanent first e.g `~/.local/bin`, it offers to update itself after the video
 
 ## Releasing
 
@@ -48,7 +48,7 @@ Run the executable and pls rember
 .\build.ps1 -Version v1.2.3
 ```
 
-Upload `dist\PlsRemberDaily.exe` to a GitHub release tagged `v1.2.3`, the tag must match `-Version`
+Upload `dist\PlsRemberDaily.exe` and `dist/PlsRemberDaily` to a GitHub release tagged `v1.2.3`, the tag must match `-Version`
 
 ## Uninstalling
 

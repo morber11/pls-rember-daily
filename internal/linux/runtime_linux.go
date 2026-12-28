@@ -88,7 +88,7 @@ func (runtime *Runtime) Play(video assets.Video, onStarted func() error) error {
 }
 
 func (runtime *Runtime) Update() error {
-	return nil
+	return Update()
 }
 
 func createVideoMemoryFile(videoData []byte) (*os.File, error) {

@@ -10,8 +10,9 @@ import (
 )
 
 const (
-	LatestReleaseURL     = "https://api.github.com/repos/morber11/pls-rember-daily/releases/latest"
-	LatestReleasePageURL = "https://github.com/morber11/pls-rember-daily/releases/latest"
+	LatestReleaseURL         = "https://api.github.com/repos/morber11/pls-rember-daily/releases/latest"
+	LatestReleasePageURL     = "https://github.com/morber11/pls-rember-daily/releases/latest"
+	LatestReleaseDownloadURL = "https://github.com/morber11/pls-rember-daily/releases/latest/download/"
 )
 
 // wow look a random comment so we can add another commit for update testing

@@ -115,6 +115,29 @@ static void activate_player(GtkApplication *application, gpointer user_data)
     gtk_media_stream_play(state->media);
 }
 
+typedef struct
+{
+    GMainLoop *loop;
+    int accepted;
+} dialog_state;
+
+static void dialog_accepted(GtkButton *button, gpointer user_data)
+{
+    dialog_state *state = user_data;
+    state->accepted = 1;
+
+    gtk_window_destroy(GTK_WINDOW(gtk_widget_get_root(GTK_WIDGET(button))));
+}
+
+static void dialog_destroyed(GtkWidget *widget, gpointer user_data)
+{
+    (void)widget;
+
+    dialog_state *state = user_data;
+
+    g_main_loop_quit(state->loop);
+}
+
 void *linux_application_new(const char *application_id)
 {
     configure_linux_rendering();
@@ -187,6 +210,54 @@ char *linux_play_video(void *application, const char *video_path)
     }
 
     return state.error_message;
+}
+
+int linux_show_dialog(const char *message, const char *accept_label,
+                      const char *reject_label)
+{
+    dialog_state state = {
+        .loop = g_main_loop_new(NULL, FALSE),
+    };
+
+    GtkWindow *window = GTK_WINDOW(gtk_window_new());
+    gtk_window_set_title(window, "Pls Rember Daily");
+    gtk_window_set_resizable(window, FALSE);
+    g_signal_connect(window, "destroy", G_CALLBACK(dialog_destroyed), &state);
+
+    GtkWidget *label = gtk_label_new(message);
+    gtk_label_set_wrap(GTK_LABEL(label), TRUE);
+    gtk_label_set_max_width_chars(GTK_LABEL(label), 60);
+
+    GtkWidget *buttons = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6);
+    gtk_widget_set_halign(buttons, GTK_ALIGN_END);
+
+    if (reject_label != NULL)
+    {
+        GtkWidget *reject = gtk_button_new_with_label(reject_label);
+        g_signal_connect_swapped(reject, "clicked",
+                                 G_CALLBACK(gtk_window_destroy), window);
+        gtk_box_append(GTK_BOX(buttons), reject);
+    }
+
+    GtkWidget *accept = gtk_button_new_with_label(accept_label);
+    g_signal_connect(accept, "clicked", G_CALLBACK(dialog_accepted), &state);
+    gtk_box_append(GTK_BOX(buttons), accept);
+
+    GtkWidget *content = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
+    gtk_widget_set_margin_top(content, 12);
+    gtk_widget_set_margin_bottom(content, 12);
+    gtk_widget_set_margin_start(content, 12);
+    gtk_widget_set_margin_end(content, 12);
+
+    gtk_box_append(GTK_BOX(content), label);
+    gtk_box_append(GTK_BOX(content), buttons);
+    gtk_window_set_child(window, content);
+
+    gtk_window_present(window);
+    g_main_loop_run(state.loop);
+    g_main_loop_unref(state.loop);
+
+    return state.accepted;
 }
 
 void linux_error_free(char *error_message)

@@ -7,10 +7,15 @@ output_directory="$project_root/dist"
 output_path="$output_directory/PlsRemberDaily"
 legacy_windows_resource_path="$project_root/cmd/pls-rember-daily/rsrc.syso"
 
+version=""
 build_tags=()
 
-for argument in "$@"; do
-    case "$argument" in
+while (($# > 0)); do
+    case "$1" in
+        -Version)
+            version="${2:-}"
+            if (($# > 1)); then shift; fi
+            ;;
         -AllowMultipleRuns)
             build_tags+=("allowmultipleruns")
             echo "building with AllowMultipleRuns"
@@ -20,11 +25,17 @@ for argument in "$@"; do
             echo "building with SkipStartupDelay"
             ;;
         *)
-            echo "unknown argument: $argument" >&2
+            echo "unknown argument: $1" >&2
             exit 1
             ;;
     esac
+    shift
 done
+
+if [[ ! "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "-Version is required and uses the vMAJOR.MINOR.PATCH format" >&2
+    exit 1
+fi
 
 if ! command -v go >/dev/null 2>&1; then
     echo "go was not found" >&2
@@ -64,7 +75,9 @@ rm -f -- "$legacy_windows_resource_path" "$output_path"
 go test ./...
 go vet ./...
 
-build_arguments=(-trimpath -buildvcs=false -ldflags=-s -o "$output_path")
+echo "building version $version"
+
+build_arguments=(-trimpath -buildvcs=false "-ldflags=-s -X plsremberdaily/internal/update.Version=$version" -o "$output_path")
 
 if ((${#build_tags[@]} > 0)); then
     tags="$(IFS=,; echo "${build_tags[*]}")"
