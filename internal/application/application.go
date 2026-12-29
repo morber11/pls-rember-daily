@@ -11,7 +11,7 @@ type Platform interface {
 	Acquire() (release func(), acquired bool, err error)
 	RegisterStartup() error
 	WaitUntilReady() error
-	Play(assets.Video, func() error) error
+	Play(video assets.Video, beforePlayback func() error) error
 	Update() error
 }
 

@@ -28,14 +28,14 @@ import (
 
 const videoPath = "/video"
 
-func Play(video assets.Video, onStarted func() error) error {
+func Play(video assets.Video, beforePlayback func() error) error {
 	videoURL, closeServer, err := serveVideo(video)
 	if err != nil {
 		return err
 	}
 	defer closeServer()
 
-	if err := onStarted(); err != nil {
+	if err := beforePlayback(); err != nil {
 		return err
 	}
 

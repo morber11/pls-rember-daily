@@ -27,8 +27,8 @@ func (Runtime) WaitUntilReady() error {
 	return WaitForUnlock()
 }
 
-func (Runtime) Play(video assets.Video, onStarted func() error) error {
-	return Play(video, onStarted)
+func (Runtime) Play(video assets.Video, beforePlayback func() error) error {
+	return Play(video, beforePlayback)
 }
 
 func (Runtime) Update() error {

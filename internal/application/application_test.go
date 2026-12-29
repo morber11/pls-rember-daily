@@ -48,11 +48,11 @@ func (fake *fakePlatform) WaitUntilReady() error {
 	return fake.readyError
 }
 
-func (fake *fakePlatform) Play(video assets.Video, onStarted func() error) error {
+func (fake *fakePlatform) Play(video assets.Video, beforePlayback func() error) error {
 	fake.playCalled = true
 	fake.played = video
 
-	if err := onStarted(); err != nil {
+	if err := beforePlayback(); err != nil {
 		return err
 	}
 

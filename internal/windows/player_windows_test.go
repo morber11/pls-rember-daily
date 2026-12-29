@@ -9,8 +9,8 @@ import (
 	"plsremberdaily/assets"
 )
 
-func TestPlayCallsOnStartedAfterPreparingVideo(t *testing.T) {
-	wantErr := errors.New("started")
+func TestPlayReturnsBeforePlaybackError(t *testing.T) {
+	wantErr := errors.New("before playback")
 	called := false
 
 	err := Play(assets.GetDefaultVideo(), func() error {
@@ -23,6 +23,6 @@ func TestPlayCallsOnStartedAfterPreparingVideo(t *testing.T) {
 	}
 
 	if !called {
-		t.Fatal("Play() did not call onStarted")
+		t.Fatal("Play() did not call beforePlayback")
 	}
 }

@@ -30,8 +30,8 @@ func TestCreateVideoMemoryFileContainsVideoData(t *testing.T) {
 	}
 }
 
-func TestPlayReturnsOnStartedErrorWithoutStartingPlayback(t *testing.T) {
-	wantErr := errors.New("started")
+func TestPlayReturnsBeforePlaybackError(t *testing.T) {
+	wantErr := errors.New("before playback")
 	runtime := Runtime{}
 
 	err := runtime.Play(assets.GetDefaultVideo(), func() error {

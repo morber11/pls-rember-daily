@@ -64,14 +64,14 @@ func (runtime *Runtime) WaitUntilReady() error {
 	return nil
 }
 
-func (runtime *Runtime) Play(video assets.Video, onStarted func() error) error {
+func (runtime *Runtime) Play(video assets.Video, beforePlayback func() error) error {
 	videoFile, err := createVideoMemoryFile(video.Data)
 	if err != nil {
 		return err
 	}
 	defer videoFile.Close()
 
-	if err := onStarted(); err != nil {
+	if err := beforePlayback(); err != nil {
 		return err
 	}
 
