@@ -6,6 +6,7 @@ import (
 	xwindows "golang.org/x/sys/windows"
 
 	"plsremberdaily/internal/appdata"
+	"plsremberdaily/internal/update"
 )
 
 func ShowUninstallResult(uninstallErr error) {
@@ -23,8 +24,8 @@ func ShowUninstallResult(uninstallErr error) {
 // IDYES from winuser.h golang.org/x/sys/windows does not define the MessageBox return values
 const idYes = 6
 
-func AskToUpdate(version string) bool {
-	text := "A new version is available! (" + version + ")\n\nOpen the download page?"
+func AskToUpdate(latest update.Release) bool {
+	text := update.AvailableMessage(latest) + "\n\nOpen the download page?"
 	var style uint32 = xwindows.MB_YESNO | xwindows.MB_ICONQUESTION
 
 	result, _ := xwindows.MessageBox(0, xwindows.StringToUTF16Ptr(text), xwindows.StringToUTF16Ptr(appdata.Name), style)

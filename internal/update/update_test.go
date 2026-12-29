@@ -6,13 +6,13 @@ import (
 	"testing"
 )
 
-func TestLatestVersion(t *testing.T) {
+func TestLatestRelease(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/releases/latest", func(response http.ResponseWriter, request *http.Request) {
 		response.Write([]byte(`{"tag_name": "v1.1.0"}`))
 	})
 	mux.HandleFunc("/releases", func(response http.ResponseWriter, request *http.Request) {
-		response.Write([]byte(`[{"tag_name": "v1.2.0-rc.2"}, {"tag_name": "v1.2.0"}, {"tag_name": "v1.1.0"}]`))
+		response.Write([]byte(`[{"tag_name": "v1.2.0-rc.2"}, {"tag_name": "v1.2.0", "prerelease": true}, {"tag_name": "v1.1.0"}]`))
 	})
 
 	server := httptest.NewServer(mux)
@@ -21,21 +21,21 @@ func TestLatestVersion(t *testing.T) {
 	tests := []struct {
 		name    string
 		current string
-		want    string
+		want    Release
 	}{
-		{name: "normal build gets the release marked latest", current: "v1.0.0", want: "v1.1.0"},
-		{name: "pre-release build gets the highest version", current: "v1.2.0-rc.1", want: "v1.2.0"},
+		{name: "normal build gets the release marked latest", current: "v1.0.0", want: Release{TagName: "v1.1.0"}},
+		{name: "pre-release build gets the highest version", current: "v1.2.0-rc.1", want: Release{TagName: "v1.2.0", PreRelease: true}},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, err := LatestVersion(server.Client(), server.URL+"/releases", test.current)
+			got, err := LatestRelease(server.Client(), server.URL+"/releases", test.current)
 			if err != nil {
-				t.Fatalf("LatestVersion(%q) error = %v", test.current, err)
+				t.Fatalf("LatestRelease(%q) error = %v", test.current, err)
 			}
 
 			if got != test.want {
-				t.Errorf("LatestVersion(%q) = %q, want %q", test.current, got, test.want)
+				t.Errorf("LatestRelease(%q) = %+v, want %+v", test.current, got, test.want)
 			}
 		})
 	}

@@ -32,12 +32,12 @@ func Update() error {
 
 	client := &http.Client{Timeout: updateTimeout}
 
-	latest, err := update.LatestVersion(client, update.ReleasesURL, update.Version)
+	latest, err := update.LatestRelease(client, update.ReleasesURL, update.Version)
 	if err != nil {
 		return err
 	}
 
-	newer, err := update.IsNewer(update.Version, latest)
+	newer, err := update.IsNewer(update.Version, latest.TagName)
 	if err != nil {
 		return err
 	}
@@ -46,14 +46,14 @@ func Update() error {
 		return nil
 	}
 
-	if !showDialog("A new version is available! ("+latest+")\n\nUpdate now?", "Yes", "No") {
+	if !showDialog(update.AvailableMessage(latest)+"\n\nUpdate now?", "Yes", "No") {
 		return nil
 	}
 
-	downloadURL := update.ReleaseDownloadURL + latest + "/" + appdata.Name
+	downloadURL := update.ReleaseDownloadURL + latest.TagName + "/" + appdata.Name
 
 	// the result window is how a failed update is reported, so that error is not also returned
-	message := appdata.Name + " was updated to " + latest + "\n\nThe new version will start next time"
+	message := appdata.Name + " was updated to " + latest.TagName + "\n\nThe new version will start next time"
 	if err := replaceExecutable(client, downloadURL, executable); err != nil {
 		message = appdata.Name + " could not be updated\n\n" + err.Error()
 	}

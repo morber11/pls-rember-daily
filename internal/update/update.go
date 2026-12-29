@@ -19,39 +19,48 @@ const (
 // set at build time with -ldflags "-X plsremberdaily/internal/update.Version=v1.2.3"
 var Version string
 
-type release struct {
-	TagName string `json:"tag_name"`
+type Release struct {
+	TagName    string `json:"tag_name"`
+	PreRelease bool   `json:"prerelease"`
 }
 
-func LatestVersion(client *http.Client, releasesURL string, current string) (string, error) {
+func LatestRelease(client *http.Client, releasesURL string, current string) (Release, error) {
 	isPreRelease := semver.Prerelease(current) != ""
 
 	if isPreRelease {
-		return highestVersion(client, releasesURL)
+		return highestRelease(client, releasesURL)
 	}
 
-	return versionMarkedLatest(client, releasesURL)
+	return releaseMarkedLatest(client, releasesURL)
 }
 
-func versionMarkedLatest(client *http.Client, releasesURL string) (string, error) {
-	var latest release
+func AvailableMessage(latest Release) string {
+	if latest.PreRelease {
+		return "A new pre-release version is available! (" + latest.TagName + ")"
+	}
+
+	return "A new version is available! (" + latest.TagName + ")"
+}
+
+func releaseMarkedLatest(client *http.Client, releasesURL string) (Release, error) {
+	var latest Release
 	if err := fetchJSON(client, releasesURL+"/latest", &latest); err != nil {
-		return "", fmt.Errorf("fetch latest release: %w", err)
+		return Release{}, fmt.Errorf("fetch latest release: %w", err)
 	}
 
-	return latest.TagName, nil
+	return latest, nil
 }
 
-func highestVersion(client *http.Client, releasesURL string) (string, error) {
-	var releases []release
+func highestRelease(client *http.Client, releasesURL string) (Release, error) {
+	var releases []Release
 	if err := fetchJSON(client, releasesURL+"?per_page=100", &releases); err != nil {
-		return "", fmt.Errorf("fetch releases: %w", err)
+		return Release{}, fmt.Errorf("fetch releases: %w", err)
 	}
 
-	highest := ""
+	var highest Release
 	for _, release := range releases {
-		if semver.Compare(release.TagName, highest) > 0 {
-			highest = release.TagName
+		if semver.Compare(release.TagName, highest.TagName) > 0 {
+			highest = release
 		}
 	}
 
