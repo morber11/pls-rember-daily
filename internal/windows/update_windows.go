@@ -17,7 +17,7 @@ const updateCheckTimeout = 30 * time.Second
 func Update() error {
 	client := &http.Client{Timeout: updateCheckTimeout}
 
-	latest, err := update.LatestVersion(client, update.LatestReleaseURL)
+	latest, err := update.LatestVersion(client, update.ReleasesURL, update.Version)
 	if err != nil {
 		return err
 	}
@@ -32,7 +32,7 @@ func Update() error {
 	}
 
 	verb := xwindows.StringToUTF16Ptr("open")
-	page := xwindows.StringToUTF16Ptr(update.LatestReleasePageURL)
+	page := xwindows.StringToUTF16Ptr(update.ReleasePageURL + latest)
 
 	if err := xwindows.ShellExecute(0, verb, page, nil, nil, xwindows.SW_SHOWNORMAL); err != nil {
 		return fmt.Errorf("open release page: %w", err)

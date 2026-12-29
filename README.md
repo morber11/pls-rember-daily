@@ -48,7 +48,6 @@ Run the executable and pls rember
 .\build.ps1 -Version 1.2.3
 ```
 
-Upload `dist\PlsRemberDaily.exe` and `dist/PlsRemberDaily` to a GitHub release tagged `v1.2.3`, tick pre-release for an `-rc` version
 
 ## Uninstalling
 
