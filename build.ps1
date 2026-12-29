@@ -2,11 +2,15 @@ param(
     [switch]$AllowMultipleRuns,
     [switch]$SkipStartupDelay,
     [Parameter(Mandatory)]
-    [ValidatePattern('^v?\d+\.\d+\.\d+(-rc\.\d+)?$')]
     [string]$Version
 )
 
 $ErrorActionPreference = "Stop"
+
+if ($Version -notmatch '^v?\d+\.\d+\.\d+(-rc\.\d+)?$') {
+    Write-Host "-Version must look like 1.2.3 or 1.2.3-rc.1, got $Version" -ForegroundColor Red
+    exit 1
+}
 
 $Version = $Version -replace '^v?', 'v'
 

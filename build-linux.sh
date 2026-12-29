@@ -34,7 +34,7 @@ while (($# > 0)); do
 done
 
 if [[ ! "$version" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+(-rc\.[0-9]+)?$ ]]; then
-    echo "-Version is required, e.g 1.2.3 or 1.2.3-rc.1" >&2
+    echo "-Version must look like 1.2.3 or 1.2.3-rc.1, got ${version:-nothing}" >&2
     exit 1
 fi
 
