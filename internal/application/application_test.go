@@ -161,6 +161,7 @@ func newTestRunner() (Runner, runnerFakes) {
 		fakes.schedule,
 		fakes.clock,
 		fakes.logger,
+		false,
 	)
 
 	return runner, fakes
@@ -233,6 +234,24 @@ func TestRunSkipsWhenAlreadyShown(t *testing.T) {
 
 	if !fakes.platform.released {
 		t.Fatal("Run() did not release the acquired instance")
+	}
+}
+
+func TestRunSkipVideo(t *testing.T) {
+	runner, fakes := newTestRunner()
+	runner.skipVideo = true
+	fakes.reminder.shouldShow = false
+
+	if err := runner.Run(); err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+
+	if fakes.platform.playCalled || fakes.reminder.marked {
+		t.Fatal("Run() played the video or marked it as shown")
+	}
+
+	if !fakes.platform.updateCalled {
+		t.Fatal("Run() did not check for updates")
 	}
 }
 

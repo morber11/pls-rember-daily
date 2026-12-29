@@ -35,11 +35,12 @@ type Logger interface {
 }
 
 type Runner struct {
-	platform Platform
-	reminder Reminder
-	schedule Schedule
-	clock    Clock
-	logger   Logger
+	platform  Platform
+	reminder  Reminder
+	schedule  Schedule
+	clock     Clock
+	logger    Logger
+	skipVideo bool
 }
 
 func NewRunner(
@@ -48,13 +49,15 @@ func NewRunner(
 	schedule Schedule,
 	clock Clock,
 	logger Logger,
+	skipVideo bool,
 ) Runner {
 	return Runner{
-		platform: platform,
-		reminder: reminder,
-		schedule: schedule,
-		clock:    clock,
-		logger:   logger,
+		platform:  platform,
+		reminder:  reminder,
+		schedule:  schedule,
+		clock:     clock,
+		logger:    logger,
+		skipVideo: skipVideo,
 	}
 }
 
@@ -75,6 +78,11 @@ func (runner Runner) Run() error {
 
 	if err := runner.platform.WaitUntilReady(); err != nil {
 		return err
+	}
+
+	if runner.skipVideo {
+		runner.update()
+		return nil
 	}
 
 	if !runner.reminder.AllowMultipleRuns() {
@@ -102,11 +110,15 @@ func (runner Runner) Run() error {
 		return err
 	}
 
+	runner.update()
+
+	return nil
+}
+
+func (runner Runner) update() {
 	if err := runner.platform.Update(); err != nil {
 		runner.logger.Printf("update: %v", err)
 	}
-
-	return nil
 }
 
 type SystemClock struct{}
