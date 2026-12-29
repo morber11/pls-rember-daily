@@ -32,12 +32,7 @@ func Update() error {
 
 	client := &http.Client{Timeout: updateTimeout}
 
-	latest, err := update.LatestRelease(client, update.ReleasesURL, update.Version)
-	if err != nil {
-		return err
-	}
-
-	newer, err := update.IsNewer(update.Version, latest.TagName)
+	latest, newer, err := update.NewerRelease(client)
 	if err != nil {
 		return err
 	}

@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	ReleasesURL        = "https://api.github.com/repos/morber11/pls-rember-daily/releases"
+	releasesURL        = "https://api.github.com/repos/morber11/pls-rember-daily/releases"
 	ReleasePageURL     = "https://github.com/morber11/pls-rember-daily/releases/tag/"
 	ReleaseDownloadURL = "https://github.com/morber11/pls-rember-daily/releases/download/"
 )
@@ -24,7 +24,22 @@ type Release struct {
 	PreRelease bool   `json:"prerelease"`
 }
 
-func LatestRelease(client *http.Client, releasesURL string, current string) (Release, error) {
+// NewerRelease returns the latest release and whether it is newer than the running version
+func NewerRelease(client *http.Client) (Release, bool, error) {
+	latest, err := latestRelease(client, releasesURL, Version)
+	if err != nil {
+		return Release{}, false, err
+	}
+
+	newer, err := isNewer(Version, latest.TagName)
+	if err != nil {
+		return Release{}, false, err
+	}
+
+	return latest, newer, nil
+}
+
+func latestRelease(client *http.Client, releasesURL string, current string) (Release, error) {
 	isPreRelease := semver.Prerelease(current) != ""
 
 	if isPreRelease {
@@ -81,7 +96,7 @@ func fetchJSON(client *http.Client, url string, target any) error {
 	return json.NewDecoder(response.Body).Decode(target)
 }
 
-func IsNewer(current string, latest string) (bool, error) {
+func isNewer(current string, latest string) (bool, error) {
 	for _, version := range []string{current, latest} {
 		if !semver.IsValid(version) {
 			return false, fmt.Errorf("invalid version %q", version)

@@ -29,13 +29,13 @@ func TestLatestRelease(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, err := LatestRelease(server.Client(), server.URL+"/releases", test.current)
+			got, err := latestRelease(server.Client(), server.URL+"/releases", test.current)
 			if err != nil {
-				t.Fatalf("LatestRelease(%q) error = %v", test.current, err)
+				t.Fatalf("latestRelease(%q) error = %v", test.current, err)
 			}
 
 			if got != test.want {
-				t.Errorf("LatestRelease(%q) = %+v, want %+v", test.current, got, test.want)
+				t.Errorf("latestRelease(%q) = %+v, want %+v", test.current, got, test.want)
 			}
 		})
 	}
@@ -61,13 +61,13 @@ func TestIsNewer(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			got, err := IsNewer(test.current, test.latest)
+			got, err := isNewer(test.current, test.latest)
 			if (err != nil) != test.wantErr {
-				t.Fatalf("IsNewer(%q, %q) error = %v, wantErr %t", test.current, test.latest, err, test.wantErr)
+				t.Fatalf("isNewer(%q, %q) error = %v, wantErr %t", test.current, test.latest, err, test.wantErr)
 			}
 
 			if got != test.want {
-				t.Errorf("IsNewer(%q, %q) = %t, want %t", test.current, test.latest, got, test.want)
+				t.Errorf("isNewer(%q, %q) = %t, want %t", test.current, test.latest, got, test.want)
 			}
 		})
 	}
