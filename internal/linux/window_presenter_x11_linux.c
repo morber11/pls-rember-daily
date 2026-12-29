@@ -3,6 +3,7 @@
 #include "window_presenter_linux.h"
 
 #ifdef GDK_WINDOWING_X11
+#include <X11/Xatom.h>
 #include <gdk/x11/gdkx.h>
 
 void configure_linux_rendering(void)
@@ -14,11 +15,6 @@ void configure_linux_rendering(void)
 
     const char *backend = g_getenv("GDK_BACKEND");
     if (backend != NULL && g_strcmp0(backend, "x11") != 0)
-    {
-        return;
-    }
-
-    if (backend == NULL && g_getenv("WAYLAND_DISPLAY") != NULL)
     {
         return;
     }
@@ -98,6 +94,29 @@ gboolean prepare_x11_player_window(GtkWidget *widget)
 
     return TRUE;
 }
+
+// window managers centre dialogs, a normal window can open in the top left
+void mark_x11_window_as_dialog(GtkWidget *widget, gpointer user_data)
+{
+    (void)user_data;
+
+    GdkDisplay *display = gtk_widget_get_display(widget);
+    if (!GDK_IS_X11_DISPLAY(display))
+    {
+        return;
+    }
+
+    GdkSurface *surface = gtk_native_get_surface(GTK_NATIVE(widget));
+
+    const Atom window_type = gdk_x11_get_xatom_by_name_for_display(
+        display, "_NET_WM_WINDOW_TYPE");
+    const Atom dialog_type = gdk_x11_get_xatom_by_name_for_display(
+        display, "_NET_WM_WINDOW_TYPE_DIALOG");
+
+    XChangeProperty(gdk_x11_display_get_xdisplay(display),
+                    gdk_x11_surface_get_xid(surface), window_type, XA_ATOM, 32,
+                    PropModeReplace, (const unsigned char *)&dialog_type, 1);
+}
 #else
 void configure_linux_rendering(void)
 {
@@ -107,5 +126,11 @@ gboolean prepare_x11_player_window(GtkWidget *widget)
 {
     (void)widget;
     return FALSE;
+}
+
+void mark_x11_window_as_dialog(GtkWidget *widget, gpointer user_data)
+{
+    (void)widget;
+    (void)user_data;
 }
 #endif

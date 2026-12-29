@@ -146,6 +146,9 @@ void *linux_application_new(const char *application_id)
     // must match the .desktop file name, that is how the desktop finds the icon for a window
     g_set_prgname(application_id);
 
+    // wayland does not let an app choose where its windows go
+    gdk_set_allowed_backends("x11,*");
+
     configure_linux_rendering();
 
     if (g_getenv("GSK_RENDERER") == NULL)
@@ -228,6 +231,8 @@ int linux_show_dialog(const char *message, const char *accept_label,
     GtkWindow *window = GTK_WINDOW(gtk_window_new());
     gtk_window_set_title(window, "Pls Rember Daily");
     gtk_window_set_resizable(window, FALSE);
+    g_signal_connect(window, "realize",
+                     G_CALLBACK(mark_x11_window_as_dialog), NULL);
     g_signal_connect(window, "destroy", G_CALLBACK(dialog_destroyed), &state);
 
     GtkWidget *label = gtk_label_new(message);

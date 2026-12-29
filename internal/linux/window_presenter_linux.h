@@ -18,6 +18,7 @@ typedef struct
 player_size calculate_player_size(int display_width, int display_height);
 void configure_linux_rendering(void);
 gboolean prepare_x11_player_window(GtkWidget *widget);
+void mark_x11_window_as_dialog(GtkWidget *widget, gpointer user_data);
 void prepare_wayland_player_window(GtkWidget *widget);
 void prepare_player_window(GtkWidget *widget, gpointer user_data);
 void size_player_window(GtkWidget *widget, gpointer user_data);
